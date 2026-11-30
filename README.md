@@ -29,6 +29,7 @@ Create `.env.local`:
 
 | Variable | Enables | Without it |
 |---|---|---|
+| `SARVAM_API_KEY` | Sarvam AI `saaras:v4` (codemix mode, built for Indian English / Hinglish) for recordings (sent in ~20 s parts, segment timestamps), the Ask mic and the Quick-capture mic. Recall's remembered names and terms are sent as `keyterms`. Key: https://dashboard.sarvam.ai | Groq Whisper / browser speech recognition |
 | `WISPR_API_KEY` | Wispr Flow API for every voice input: recordings, voice questions, voice capture, with memory-aware dictionary context | Wispr Flow app dictation into text boxes; recordings use the next provider below |
 | `GROQ_API_KEY` (free, recommended) | One free key for both: Whisper large v3 transcription with segment timestamps, and `openai/gpt-oss-120b` extraction + cited answers (strict JSON schema). Get it at https://console.groq.com/keys. Free tier per Groq docs: Whisper 20 req/min, 2,000 req/day, 28,800 audio-seconds/day; gpt-oss-120b 30 req/min, 1,000 req/day, 8K tokens/min | Used only when the keys below are absent |
 | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5`) memory extraction and grounded, cited answers (structured JSON output; server-side refusal fallback on) | Offline rule-based extractor and extractive answers, labelled as such in the UI |

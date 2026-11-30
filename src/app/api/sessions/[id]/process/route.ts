@@ -24,8 +24,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let browserSegments: RawSegment[] = [];
   try { marks = JSON.parse(String(form.get("marks") ?? "[]")); } catch {}
   try { browserSegments = JSON.parse(String(form.get("browserSegments") ?? "[]")); } catch {}
-  let wisprSegments: RawSegment[] = [];
-  try { wisprSegments = JSON.parse(String(form.get("wisprSegments") ?? "[]")); } catch {}
+  let chunkSegments: RawSegment[] = [];
+  try { chunkSegments = JSON.parse(String(form.get("chunkSegments") ?? "[]")); } catch {}
+  const chunkProvider = form.get("chunkProvider") === "wispr" ? "wispr" : "sarvam";
   const manualText = String(form.get("manualText") ?? "");
 
   await mutate((db) => {
@@ -50,7 +51,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   try {
     await processSession(id, {
-      wisprSegments: Array.isArray(wisprSegments) ? wisprSegments : [],
+      chunkSegments: Array.isArray(chunkSegments) ? chunkSegments : [],
+      chunkProvider,
       browserSegments: Array.isArray(browserSegments) ? browserSegments : [],
       manualText,
     });

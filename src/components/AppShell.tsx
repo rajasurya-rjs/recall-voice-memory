@@ -99,8 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mt-auto space-y-2 px-1 text-[11.5px] leading-relaxed text-faint">
             <StatusRow ok={!!status?.llm} label={status?.llm === "claude" ? `AI: Claude (${status.model})` : status?.llm === "groq" ? `AI: Groq (${status.model})` : "AI: offline rules (no API key)"} />
-            <StatusRow ok label={status?.wispr ? "Voice: Wispr Flow API (memory-aware)" : "Voice: Wispr Flow app dictation in every box"} />
-            <StatusRow ok={!!status?.stt || !!status?.wispr} label={status?.wispr ? "Recordings: transcribed by Wispr Flow" : status?.stt === "deepgram" ? "Speech-to-text: Deepgram Nova-3" : status?.stt === "groq" ? "Speech-to-text: Groq Whisper large v3" : "Speech-to-text: browser captions"} />
+            <StatusRow ok label={status?.voice === "wispr" ? "Voice: Wispr Flow API (memory-aware)" : status?.voice === "sarvam" ? "Voice: Sarvam AI saaras:v4 (memory-aware)" : "Voice: Wispr Flow app dictation in every box"} />
+            <StatusRow ok={!!status?.stt || !!status?.voice} label={status?.voice ? `Recordings: transcribed by ${status.voice === "wispr" ? "Wispr Flow" : "Sarvam AI"}` : status?.stt === "deepgram" ? "Speech-to-text: Deepgram Nova-3" : status?.stt === "groq" ? "Speech-to-text: Groq Whisper large v3" : "Speech-to-text: browser captions"} />
             <p className="pt-1">Local demo mode · single user · data stays on this machine.</p>
           </div>
         </aside>
@@ -125,8 +125,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           key={rec.key}
           initialType={rec.type}
           initialCourse={rec.course}
-          sttConfigured={!!status?.stt || !!status?.wispr}
-          wispr={!!status?.wispr}
+          sttConfigured={!!status?.stt || !!status?.voice}
+          voice={status?.voice ?? null}
           onClose={(changed) => { setRec(null); if (changed) bump(); }}
           toast={toast}
         />

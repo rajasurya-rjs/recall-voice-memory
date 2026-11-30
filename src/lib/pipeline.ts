@@ -42,8 +42,9 @@ function mergeFragments(segs: RawSegment[]): RawSegment[] {
 }
 
 export interface ProcessInput {
-  /** Chunks the browser already transcribed with the Wispr Flow API (preferred when present). */
-  wisprSegments?: RawSegment[];
+  /** Parts the browser already transcribed via /api/voice (Wispr Flow or Sarvam); preferred when present. */
+  chunkSegments?: RawSegment[];
+  chunkProvider?: "wispr" | "sarvam";
   browserSegments?: RawSegment[];
   manualText?: string;
 }
@@ -52,14 +53,14 @@ export async function processSession(id: string, input: ProcessInput): Promise<v
   const session = readDB().sessions.find((s) => s.id === id);
   if (!session) throw new Error("Session not found");
 
-  // 1. Transcript: Wispr Flow > server STT > browser speech recognition > manual/demo text.
+  // 1. Transcript: Wispr Flow / Sarvam > server STT > browser speech recognition > manual/demo text.
   let raw: RawSegment[] = [];
   let source: TranscriptSource | null = null;
   await setStatus(id, "transcribing");
   let sttError: string | null = null;
-  if (input.wisprSegments?.some((s) => s.text.trim())) {
-    raw = mergeFragments(input.wisprSegments.filter((s) => s.text.trim()));
-    source = "wispr";
+  if (input.chunkSegments?.some((s) => s.text.trim())) {
+    raw = mergeFragments(input.chunkSegments.filter((s) => s.text.trim()));
+    source = input.chunkProvider ?? "sarvam";
   }
   if (raw.length === 0 && session.audioFile && sttProvider()) {
     try {

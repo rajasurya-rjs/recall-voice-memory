@@ -12,17 +12,18 @@ type SR = {
 };
 
 /**
- * Tap to talk, tap to stop. With a Wispr Flow API key, the clip is transcribed by Wispr Flow
- * using Recall's memory as dictionary context; otherwise the browser's speech recognition is used.
+ * Tap to talk, tap to stop. With a Wispr Flow or Sarvam AI key, the clip is transcribed by that provider
+ * using Recall's memory as vocabulary; otherwise the browser's speech recognition is used.
  */
 export function VoiceButton({ onText, onPartial, size = 40 }: { onText: (text: string) => void; onPartial?: (text: string) => void; size?: number }) {
   const { status, toast } = useRecall();
   const [state, setState] = useState<"idle" | "listening" | "transcribing">("idle");
   const recRef = useRef<MediaRecorder | null>(null);
   const srRef = useRef<SR | null>(null);
-  const useWispr = !!status?.wispr;
+  const voice = status?.voice ?? null;
+  const voiceName = voice === "wispr" ? "Wispr Flow" : voice === "sarvam" ? "Sarvam AI" : null;
 
-  async function startWispr() {
+  async function startProvider() {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
@@ -38,9 +39,9 @@ export function VoiceButton({ onText, onPartial, size = 40 }: { onText: (text: s
       setState("transcribing");
       try {
         const audio = await blobToWavBase64(new Blob(chunks, { type: rec.mimeType }));
-        const res = await fetch("/api/wispr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio }) });
+        const res = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio }) });
         const out = await res.json();
-        if (!res.ok) throw new Error(out.error ?? "Wispr Flow request failed");
+        if (!res.ok) throw new Error(out.error ?? `${voiceName} request failed`);
         if (out.text) onText(out.text);
         else toast("Didn't catch that. Try again?");
       } catch (e) {
@@ -77,11 +78,11 @@ export function VoiceButton({ onText, onPartial, size = 40 }: { onText: (text: s
       srRef.current?.stop();
       return;
     }
-    if (useWispr) startWispr();
+    if (voice) startProvider();
     else startBrowser();
   }
 
-  const label = state === "listening" ? "Stop and transcribe" : useWispr ? "Speak (Wispr Flow)" : "Speak";
+  const label = state === "listening" ? "Stop and transcribe" : voiceName ? `Speak (${voiceName})` : "Speak";
   return (
     <button
       type="button"

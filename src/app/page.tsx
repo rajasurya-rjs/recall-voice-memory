@@ -88,7 +88,7 @@ export default function HomePage() {
         <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted">Your lectures, thoughts, deadlines and commitments. Remembered automatically.</p>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-[12.5px] text-muted ring-1 ring-line">
           <span className="h-1.5 w-1.5 rounded-full bg-ask" />
-          {status?.wispr ? "Voice powered by the Wispr Flow API, with your memory as its dictionary" : "Built for Wispr Flow: hold your Wispr Flow key in any box and speak"}
+          {status?.voice === "wispr" ? "Voice powered by the Wispr Flow API, with your memory as its dictionary" : status?.voice === "sarvam" ? "Voice by Sarvam AI (Hinglish-ready) · or hold your Wispr Flow key in any box" : "Built for Wispr Flow: hold your Wispr Flow key in any box and speak"}
         </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <button onClick={() => startSession("lecture")} className="flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-[14px] font-medium text-paper transition hover:bg-black active:scale-[0.98]">

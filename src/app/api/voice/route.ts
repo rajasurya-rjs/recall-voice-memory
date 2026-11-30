@@ -1,22 +1,22 @@
-import { memoryDictionary, wisprConfigured, wisprTranscribe } from "@/lib/wispr";
+import { memoryDictionary } from "@/lib/wispr";
+import { transcribeClip, voiceProvider } from "@/lib/voice";
 
 export const maxDuration = 60;
 
-// Server-side proxy so the Wispr Flow API key never reaches the browser.
-// Body: { audio: base64 16 kHz PCM16 WAV }
+// Server-side proxy so provider keys never reach the browser.
+// Body: { audio: base64 16 kHz PCM16 WAV, under ~30 s }
 export async function POST(req: Request) {
-  if (!wisprConfigured()) return Response.json({ error: "Wispr Flow API key not configured" }, { status: 503 });
+  if (!voiceProvider()) return Response.json({ error: "No voice provider configured" }, { status: 503 });
   const body = (await req.json().catch(() => ({}))) as { audio?: string };
   if (!body.audio || body.audio.length < 100) return Response.json({ error: "No audio provided" }, { status: 400 });
   if (body.audio.length > 25 * 1024 * 1024 * 1.37) return Response.json({ error: "Audio too long for one request" }, { status: 413 });
   try {
-    const out = await wisprTranscribe(body.audio, { dictionary: memoryDictionary() });
-    return Response.json(out);
+    return Response.json(await transcribeClip(body.audio));
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 502 });
   }
 }
 
 export async function GET() {
-  return Response.json({ configured: wisprConfigured(), dictionary: memoryDictionary(20) });
+  return Response.json({ provider: voiceProvider(), vocabulary: memoryDictionary(20) });
 }
