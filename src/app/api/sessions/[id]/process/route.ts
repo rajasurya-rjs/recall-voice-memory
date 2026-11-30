@@ -24,6 +24,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let browserSegments: RawSegment[] = [];
   try { marks = JSON.parse(String(form.get("marks") ?? "[]")); } catch {}
   try { browserSegments = JSON.parse(String(form.get("browserSegments") ?? "[]")); } catch {}
+  let wisprSegments: RawSegment[] = [];
+  try { wisprSegments = JSON.parse(String(form.get("wisprSegments") ?? "[]")); } catch {}
   const manualText = String(form.get("manualText") ?? "");
 
   await mutate((db) => {
@@ -47,7 +49,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   try {
-    await processSession(id, { browserSegments: Array.isArray(browserSegments) ? browserSegments : [], manualText });
+    await processSession(id, {
+      wisprSegments: Array.isArray(wisprSegments) ? wisprSegments : [],
+      browserSegments: Array.isArray(browserSegments) ? browserSegments : [],
+      manualText,
+    });
   } catch (e) {
     await mutate((db) => {
       const s = db.sessions.find((x) => x.id === id);

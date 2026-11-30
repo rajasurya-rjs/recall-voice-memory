@@ -10,6 +10,7 @@ import type { Memory, Segment, Session } from "@/lib/types";
 import { fmtClock, fmtDuration, fmtSessionDate, TYPE_LABEL } from "@/lib/format";
 
 const SOURCE_LABEL: Record<string, string> = {
+  wispr: "Transcribed from audio by Wispr Flow · timestamps mark the start of each ~20 s part",
   deepgram: "Transcribed from audio by Deepgram Nova-3",
   groq: "Transcribed from audio by Whisper large v3 (Groq)",
   browser: "Transcribed live by browser speech recognition",

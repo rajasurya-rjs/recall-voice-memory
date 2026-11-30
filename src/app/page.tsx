@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, ChevronRight, Lightbulb, Mic, RotateCcw, Send, Sparkles } from "lucide-react";
 import { useRecall } from "@/components/AppShell";
 import { AskBar } from "@/components/AskBar";
+import { VoiceButton } from "@/components/VoiceButton";
 import { LoopCard } from "@/components/LoopCard";
 import type { LoopItem, SessionListItem } from "@/components/client-types";
 import type { Memory, MemoryType } from "@/lib/types";
@@ -26,7 +27,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function HomePage() {
-  const { version, startSession, toast, captureText, bump } = useRecall();
+  const { version, startSession, toast, captureText, bump, status } = useRecall();
   const router = useRouter();
   const [loops, setLoops] = useState<LoopItem[] | null>(null);
   const [sessions, setSessions] = useState<SessionListItem[] | null>(null);
@@ -85,6 +86,10 @@ export default function HomePage() {
         <p className="text-[13px] text-muted">{today}</p>
         <h1 className="mt-2 font-serif text-[38px] leading-[1.05] tracking-tight md:text-[52px]">Never lose what was said.</h1>
         <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted">Your lectures, thoughts, deadlines and commitments. Remembered automatically.</p>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-[12.5px] text-muted ring-1 ring-line">
+          <span className="h-1.5 w-1.5 rounded-full bg-ask" />
+          {status?.wispr ? "Voice powered by the Wispr Flow API, with your memory as its dictionary" : "Built for Wispr Flow: hold your Wispr Flow key in any box and speak"}
+        </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <button onClick={() => startSession("lecture")} className="flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-[14px] font-medium text-paper transition hover:bg-black active:scale-[0.98]">
             <Mic size={16} /> Start a session
@@ -110,12 +115,16 @@ export default function HomePage() {
             <Mic size={14} /> Start thought
           </button>
         </div>
-        <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+        <div className="rounded-2xl bg-card p-4 ring-1 ring-ask/25">
           <div className="flex items-center justify-between text-[13.5px] font-medium">
             <span className="flex items-center gap-2"><Send size={15} className="text-ask" /> Quick capture</span>
-            <span className="text-[11px] font-normal text-faint">works with Wispr Flow</span>
+            <span className="rounded-full bg-ask-soft px-2 py-0.5 text-[11px] font-medium text-ask">Wispr Flow</span>
           </div>
-          <textarea value={thought} onChange={(e) => setThought(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) capture(); }} rows={2} placeholder="Dictate or type: “I told Priya I'll book the lab slot tomorrow”" className="mt-3 w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 text-[13.5px] leading-snug outline-none focus:border-ink/30 focus:bg-card" />
+          <div className="mt-3 flex items-start gap-1.5">
+            <textarea value={thought} onChange={(e) => setThought(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) capture(); }} rows={2} placeholder="Hold your Wispr Flow key and speak a thought…" className="min-w-0 flex-1 resize-none rounded-lg border border-line bg-paper px-3 py-2 text-[13.5px] leading-snug outline-none focus:border-ink/30 focus:bg-card" />
+            {/* Spoken thoughts are saved straight away: speak once, nothing else to tap. */}
+            <VoiceButton onPartial={setThought} onText={async (t) => { setThought(t); setCapturing(true); try { await captureText(t); setThought(""); } catch { toast("Couldn't capture that", "error"); } setCapturing(false); }} />
+          </div>
           <button onClick={capture} disabled={!thought.trim() || capturing} className="mt-1.5 w-full rounded-lg bg-paper px-3 py-2 text-[13.5px] font-medium ring-1 ring-line transition hover:bg-black/[0.03] disabled:opacity-40">{capturing ? "Remembering…" : "Remember this"}</button>
         </div>
       </section>

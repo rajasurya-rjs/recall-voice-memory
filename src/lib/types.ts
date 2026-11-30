@@ -9,7 +9,7 @@ export type SessionStatus =
   | "needs_transcript"
   | "failed";
 
-export type TranscriptSource = "deepgram" | "groq" | "browser" | "manual" | "sample";
+export type TranscriptSource = "wispr" | "deepgram" | "groq" | "browser" | "manual" | "sample";
 
 export interface Session {
   id: string;

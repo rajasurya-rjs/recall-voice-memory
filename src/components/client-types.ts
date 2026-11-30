@@ -13,4 +13,5 @@ export interface Status {
   llm: "claude" | "groq" | null;
   model: string | null;
   stt: "deepgram" | "groq" | null;
+  wispr: boolean; // Wispr Flow API key configured: all voice goes through Wispr Flow
 }

@@ -6,6 +6,7 @@ import { BookOpen, Check, Circle, Lightbulb, Loader2, Pause, Play, Square, Star,
 import type { Memory, Session, SessionStatus, SessionType } from "@/lib/types";
 import { fmtClock, fmtDue, TYPE_LABEL } from "@/lib/format";
 import { SAMPLE_LECTURE_TEXT } from "@/lib/seed";
+import { blobToWavChunks } from "@/lib/wav";
 
 type Phase = "setup" | "recording" | "processing" | "needs_transcript" | "done" | "error";
 
@@ -33,9 +34,9 @@ function getSR(): (new () => SR) | null {
 }
 
 export function Recorder({
-  initialType, initialCourse, sttConfigured, onClose, toast,
+  initialType, initialCourse, sttConfigured, wispr, onClose, toast,
 }: {
-  initialType: SessionType; initialCourse?: string; sttConfigured: boolean;
+  initialType: SessionType; initialCourse?: string; sttConfigured: boolean; wispr: boolean;
   onClose: (changed: boolean) => void; toast: (t: string, tone?: "default" | "success" | "error") => void;
 }) {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function Recorder({
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState("");
   const [usingCaptions, setUsingCaptions] = useState(false);
+  const [wisprProgress, setWisprProgress] = useState<string | null>(null);
 
   const recRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -289,7 +291,37 @@ export function Recorder({
     fd.set("durationMs", String(Math.round(durationMs)));
     fd.set("marks", JSON.stringify(marks));
     fd.set("browserSegments", JSON.stringify(segsRef.current));
+    if (wispr) fd.set("wisprSegments", JSON.stringify(await transcribeWithWispr(blob)));
     await submit(fd, id);
+  }
+
+  /** Send the recording to Wispr Flow in ~20 s chunks; each chunk's start time is its receipt. */
+  async function transcribeWithWispr(blob: Blob): Promise<BrowserSeg[]> {
+    setPhase("processing");
+    setStatus("transcribing");
+    const segs: BrowserSeg[] = [];
+    try {
+      const chunks = await blobToWavChunks(blob, 20);
+      let failed = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        setWisprProgress(`Wispr Flow · part ${i + 1} of ${chunks.length}`);
+        const c = chunks[i];
+        try {
+          const res = await fetch("/api/wispr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio: c.base64 }) });
+          const out = await res.json();
+          if (!res.ok) throw new Error(out.error);
+          if (out.text) segs.push({ text: out.text, startMs: c.startMs, endMs: c.endMs, confidence: null });
+        } catch (e) {
+          failed++;
+          console.warn("[recall] Wispr Flow chunk failed:", (e as Error).message);
+        }
+      }
+      if (failed) toast(failed === chunks.length ? "Wispr Flow couldn't transcribe this — using the fallback" : `${failed} part(s) couldn't be transcribed by Wispr Flow`, "error");
+    } catch (e) {
+      toast(`Couldn't prepare audio for Wispr Flow: ${(e as Error).message}`, "error");
+    }
+    setWisprProgress(null);
+    return segs;
   }
 
   async function discard() {
@@ -368,7 +400,7 @@ export function Recorder({
                   )}
                 </>
               ) : (
-                <p className="text-muted">{sttConfigured ? "Audio is being captured. Transcription starts when you stop." : "Audio is being captured. Live captions aren't available in this browser, so you can add a transcript after stopping."}</p>
+                <p className="text-muted">{wispr ? "Audio is being captured. Wispr Flow transcribes it when you stop." : sttConfigured ? "Audio is being captured. Transcription starts when you stop." : "Audio is being captured. Live captions aren't available in this browser, so you can add a transcript after stopping."}</p>
               )}
             </div>
             {marks.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{marks.map((m) => <span key={m} className="rounded-full bg-due-soft px-2 py-0.5 text-[11.5px] text-due">★ {fmtClock(m)}</span>)}</div>}
@@ -401,7 +433,7 @@ export function Recorder({
                     <span className={`grid h-6 w-6 place-items-center rounded-full ${state === "done" ? "bg-accent text-white" : state === "active" ? "bg-ink text-paper" : "bg-paper text-faint ring-1 ring-line"}`}>
                       {state === "done" ? <Check size={13} /> : state === "active" ? <Loader2 size={13} className="animate-spin" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
                     </span>
-                    <span className={state === "todo" ? "text-faint" : "text-ink"}>{s.label}</span>
+                    <span className={state === "todo" ? "text-faint" : "text-ink"}>{s.label}{s.label === "Transcribing" && wispr && <span className="ml-2 text-[12.5px] text-muted">{wisprProgress ?? "with Wispr Flow"}</span>}</span>
                   </li>
                 );
               })}
