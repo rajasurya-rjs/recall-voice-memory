@@ -25,12 +25,14 @@ async function groqFetch(path: string, init: RequestInit, attempt = 0): Promise<
   return res;
 }
 
-export async function groqTranscribe(audio: Buffer, mime: string, filename: string) {
+export async function groqTranscribe(audio: Buffer, mime: string, filename: string, hint?: string) {
   const form = new FormData();
   form.set("file", new Blob([new Uint8Array(audio)], { type: mime }), filename);
   form.set("model", GROQ_STT_MODEL);
   form.set("response_format", "verbose_json");
   form.set("temperature", "0");
+  // Whisper's prompt biases spelling toward expected vocabulary (course terms, "ma'am", "viva").
+  if (hint) form.set("prompt", hint.slice(0, 800));
   const res = await groqFetch("/audio/transcriptions", { method: "POST", body: form });
   if (!res.ok) throw new Error(`Groq STT ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
   const json = (await res.json()) as {

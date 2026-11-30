@@ -16,6 +16,31 @@ async function setStatus(id: string, status: SessionStatus, error: string | null
   });
 }
 
+/** Words Indian lecturers and students say that generic STT often mishears. */
+function vocabularyHint(course: string | null): string {
+  return `${course ? `${course} lecture. ` : ""}Indian college classroom. Sir, ma'am, assignment, viva, quiz, endsem, midsem, lab record, submission, chapter, tak, kal, hai.`;
+}
+
+/**
+ * STT engines cut utterances at pauses, not sentences ("I'll send Priya the lab slot" / "details tomorrow.").
+ * Re-join fragments into whole sentences so a quote keeps its time expression.
+ */
+function mergeFragments(segs: RawSegment[]): RawSegment[] {
+  const out: RawSegment[] = [];
+  for (const s of segs) {
+    const prev = out.at(-1);
+    const gap = prev && prev.endMs != null && s.startMs != null ? s.startMs - prev.endMs : 0;
+    if (prev && !/[.!?।]["')\]]?\s*$/.test(prev.text) && gap < 1500 && prev.text.length < 400) {
+      prev.text = `${prev.text} ${s.text}`.replace(/\s+/g, " ");
+      prev.endMs = s.endMs ?? prev.endMs;
+      prev.confidence = prev.confidence != null && s.confidence != null ? Math.min(prev.confidence, s.confidence) : prev.confidence ?? s.confidence;
+    } else {
+      out.push({ ...s });
+    }
+  }
+  return out;
+}
+
 export interface ProcessInput {
   browserSegments?: RawSegment[];
   manualText?: string;
@@ -34,7 +59,7 @@ export async function processSession(id: string, input: ProcessInput): Promise<v
     try {
       const audio = fs.readFileSync(path.join(AUDIO_DIR, session.audioFile));
       const stt = sttProvider()!;
-      raw = await transcribe(audio, session.audioMime ?? "audio/webm", session.audioFile);
+      raw = mergeFragments(await transcribe(audio, session.audioMime ?? "audio/webm", session.audioFile, vocabularyHint(session.course)));
       source = stt;
     } catch (e) {
       sttError = (e as Error).message;

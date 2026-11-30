@@ -31,8 +31,11 @@ function AnswerText({ text, citations }: { text: string; citations: Citation[] }
   const router = useRouter();
   return (
     <div className="space-y-1.5 text-[15.5px] leading-relaxed">
-      {text.split("\n").map((line, i) => (
-        <p key={i}>
+      {text.split("\n").filter((l) => l.trim()).map((raw, i) => {
+        const bullet = /^\s*(?:[-*•]|\d+[.)])\s+/.test(raw);
+        const line = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/\*\*/g, "");
+        return (
+        <p key={i} className={bullet ? "relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-faint" : ""}>
           {line.split(/(\[\d+\])/g).map((part, j) => {
             const m = part.match(/^\[(\d+)\]$/);
             if (!m) return <span key={j}>{part}</span>;
@@ -45,7 +48,8 @@ function AnswerText({ text, citations }: { text: string; citations: Citation[] }
             );
           })}
         </p>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -18,9 +18,9 @@ export function sttProvider(): "deepgram" | "groq" | null {
   return null;
 }
 
-export async function transcribe(audio: Buffer, mime: string, filename = "audio.webm"): Promise<RawSegment[]> {
+export async function transcribe(audio: Buffer, mime: string, filename = "audio.webm", hint?: string): Promise<RawSegment[]> {
   const provider = sttProvider();
-  if (provider === "groq") return groqTranscribe(audio, mime.split(";")[0] || "audio/webm", filename);
+  if (provider === "groq") return groqTranscribe(audio, mime.split(";")[0] || "audio/webm", filename, hint);
   if (provider !== "deepgram") throw new Error("No speech-to-text provider configured");
   const url =
     "https://api.deepgram.com/v1/listen?model=nova-3&language=multi&smart_format=true&punctuate=true&utterances=true&utt_split=1.2";
