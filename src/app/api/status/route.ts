@@ -1,6 +1,7 @@
-import { claudeConfigured, MODEL } from "@/lib/claude";
+import { llmModel, llmProvider } from "@/lib/llm";
 import { sttProvider } from "@/lib/transcribe";
 
 export async function GET() {
-  return Response.json({ claude: claudeConfigured(), model: MODEL, stt: sttProvider() });
+  const llm = llmProvider();
+  return Response.json({ claude: llm !== null, llm, model: llmModel(), stt: sttProvider() });
 }

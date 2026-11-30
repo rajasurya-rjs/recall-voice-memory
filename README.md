@@ -19,6 +19,7 @@ Create `.env.local`:
 
 | Variable | Enables | Without it |
 |---|---|---|
+| `GROQ_API_KEY` (free, recommended) | One free key for both: Whisper large v3 transcription with segment timestamps, and `openai/gpt-oss-120b` extraction + cited answers (strict JSON schema). Get it at https://console.groq.com/keys. Free tier per Groq docs: Whisper 20 req/min, 2,000 req/day, 28,800 audio-seconds/day; gpt-oss-120b 30 req/min, 1,000 req/day, 8K tokens/min | Used only when the keys below are absent |
 | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5`) memory extraction and grounded, cited answers (structured JSON output; server-side refusal fallback on) | Offline rule-based extractor and extractive answers, labelled as such in the UI |
 | `DEEPGRAM_API_KEY` | Deepgram Nova-3 (`language=multi`, Hinglish code-switching) transcription with timestamps | Live browser speech-recognition captions (Chrome/Edge/Safari) if available; otherwise you add a typed transcript or the labelled demo transcript |
 

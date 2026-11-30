@@ -151,7 +151,7 @@ function AskInner() {
               {t.result && t.result.citations.length > 0 && <Sources citations={t.result.citations} />}
               {t.result && (
                 <div className="mt-4 border-t border-line pt-3 text-[11.5px] text-faint">
-                  {t.result.mode === "claude" ? "Answered by Claude from your sessions only · citations verified against retrieved sources" : t.result.mode === "offline" ? "Offline mode: extractive answer built only from matched memories (add ANTHROPIC_API_KEY for AI answers)" : "Showing sources only"}
+                  {t.result.mode === "claude" || t.result.mode === "groq" ? `Answered by ${t.result.mode === "claude" ? "Claude" : "gpt-oss-120b on Groq"} from your sessions only · citations verified against retrieved sources` : t.result.mode === "offline" ? "Offline mode: extractive answer built only from matched memories (add ANTHROPIC_API_KEY for AI answers)" : "Showing sources only"}
                 </div>
               )}
             </div>

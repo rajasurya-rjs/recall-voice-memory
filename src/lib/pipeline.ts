@@ -3,7 +3,8 @@ import path from "path";
 import { AUDIO_DIR, mutate, newId, readDB } from "./db";
 import type { Memory, Segment, SessionStatus, TranscriptSource } from "./types";
 import { transcribe, sttProvider, type RawSegment } from "./transcribe";
-import { claudeConfigured, extractWithClaude, extractWithRules, verifyCandidates, type Candidate } from "./extract";
+import { extractWithLLM, extractWithRules, verifyCandidates, type Candidate } from "./extract";
+import { llmProvider } from "./llm";
 import { resolveDue } from "./dates";
 import { normalize } from "./text";
 import { splitSentences } from "./segments";
@@ -32,8 +33,9 @@ export async function processSession(id: string, input: ProcessInput): Promise<v
   if (session.audioFile && sttProvider()) {
     try {
       const audio = fs.readFileSync(path.join(AUDIO_DIR, session.audioFile));
-      raw = await transcribe(audio, session.audioMime ?? "audio/webm");
-      source = "deepgram";
+      const stt = sttProvider()!;
+      raw = await transcribe(audio, session.audioMime ?? "audio/webm", session.audioFile);
+      source = stt;
     } catch (e) {
       sttError = (e as Error).message;
       raw = [];
@@ -75,13 +77,16 @@ export async function processSession(id: string, input: ProcessInput): Promise<v
   // 2. Extraction (Claude, falling back to offline rules if unavailable or failing).
   await setStatus(id, "extracting");
   let candidates: Candidate[] = [];
-  let extractor: "claude" | "rules" = "rules";
-  if (claudeConfigured()) {
+  let extractor: "claude" | "groq" | "rules" = "rules";
+  const provider = llmProvider();
+  if (provider) {
     try {
-      candidates = await extractWithClaude(segments, { type: session.type, course: session.course, dateIso: session.createdAt });
-      extractor = "claude";
+      // Groq's free tier allows ~8K tokens/minute, so it gets smaller windows.
+      const maxChars = provider === "groq" ? 9000 : 60000;
+      candidates = await extractWithLLM(segments, { type: session.type, course: session.course, dateIso: session.createdAt, maxChars });
+      extractor = provider;
     } catch (e) {
-      console.error("[recall] Claude extraction failed, using rules:", (e as Error).message);
+      console.error(`[recall] ${provider} extraction failed, using rules:`, (e as Error).message);
       candidates = extractWithRules(segments);
     }
   } else {
@@ -124,7 +129,7 @@ export async function processSession(id: string, input: ProcessInput): Promise<v
     s.extractor = extractor;
     s.mergedCount = merged;
     s.status = "ready";
-    s.error = sttError && source !== "deepgram" ? `Speech-to-text failed (${sttError}); used ${source} transcript instead.` : null;
+    s.error = sttError && source !== "deepgram" && source !== "groq" ? `Speech-to-text failed (${sttError}); used ${source} transcript instead.` : null;
     if (!s.title || s.title.startsWith("Untitled")) {
       const first = segments[0]?.text ?? "";
       s.title = session.type === "lecture"

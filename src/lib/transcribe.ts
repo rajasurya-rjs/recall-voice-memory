@@ -1,5 +1,8 @@
 // Speech-to-text adapter. One function, swappable provider.
-// Deepgram Nova-3 with language=multi handles Indian English + Hindi code-switching (PRD §P).
+// Deepgram Nova-3 with language=multi handles Indian English + Hindi code-switching (PRD §P);
+// Groq Whisper large v3 is the free-tier alternative.
+
+import { groqConfigured, groqTranscribe } from "./groq";
 
 export interface RawSegment {
   text: string;
@@ -8,12 +11,17 @@ export interface RawSegment {
   confidence: number | null;
 }
 
-export function sttProvider(): "deepgram" | null {
-  return process.env.DEEPGRAM_API_KEY ? "deepgram" : null;
+/** Deepgram when configured, else Groq Whisper (free tier), else none. */
+export function sttProvider(): "deepgram" | "groq" | null {
+  if (process.env.DEEPGRAM_API_KEY) return "deepgram";
+  if (groqConfigured()) return "groq";
+  return null;
 }
 
-export async function transcribe(audio: Buffer, mime: string): Promise<RawSegment[]> {
-  if (sttProvider() !== "deepgram") throw new Error("No speech-to-text provider configured");
+export async function transcribe(audio: Buffer, mime: string, filename = "audio.webm"): Promise<RawSegment[]> {
+  const provider = sttProvider();
+  if (provider === "groq") return groqTranscribe(audio, mime.split(";")[0] || "audio/webm", filename);
+  if (provider !== "deepgram") throw new Error("No speech-to-text provider configured");
   const url =
     "https://api.deepgram.com/v1/listen?model=nova-3&language=multi&smart_format=true&punctuate=true&utterances=true&utt_split=1.2";
   const res = await fetch(url, {

@@ -9,7 +9,8 @@ export interface SessionListItem extends Session {
 }
 
 export interface Status {
-  claude: boolean;
-  model: string;
-  stt: "deepgram" | null;
+  claude: boolean; // true when any LLM provider is configured
+  llm: "claude" | "groq" | null;
+  model: string | null;
+  stt: "deepgram" | "groq" | null;
 }

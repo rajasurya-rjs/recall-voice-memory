@@ -98,8 +98,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <div className="mt-auto space-y-2 px-1 text-[11.5px] leading-relaxed text-faint">
-            <StatusRow ok={status?.claude} label={status?.claude ? `AI: Claude (${status.model})` : "AI: offline rules (no API key)"} />
-            <StatusRow ok={!!status?.stt} label={status?.stt ? "Speech-to-text: Deepgram Nova-3" : "Speech-to-text: browser captions"} />
+            <StatusRow ok={!!status?.llm} label={status?.llm === "claude" ? `AI: Claude (${status.model})` : status?.llm === "groq" ? `AI: Groq (${status.model})` : "AI: offline rules (no API key)"} />
+            <StatusRow ok={!!status?.stt} label={status?.stt === "deepgram" ? "Speech-to-text: Deepgram Nova-3" : status?.stt === "groq" ? "Speech-to-text: Groq Whisper large v3" : "Speech-to-text: browser captions"} />
             <p className="pt-1">Local demo mode · single user · data stays on this machine.</p>
           </div>
         </aside>

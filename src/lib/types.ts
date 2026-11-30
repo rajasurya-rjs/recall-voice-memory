@@ -9,7 +9,7 @@ export type SessionStatus =
   | "needs_transcript"
   | "failed";
 
-export type TranscriptSource = "deepgram" | "browser" | "manual" | "sample";
+export type TranscriptSource = "deepgram" | "groq" | "browser" | "manual" | "sample";
 
 export interface Session {
   id: string;
@@ -23,7 +23,7 @@ export interface Session {
   durationMs: number;
   marksMs: number[];
   transcriptSource: TranscriptSource | null;
-  extractor: "claude" | "rules" | null;
+  extractor: "claude" | "groq" | "rules" | null;
   mergedCount?: number; // items already present as open loops from earlier sessions
   sample: boolean;
   createdAt: string; // ISO
@@ -96,6 +96,6 @@ export interface AskResult {
   answer: string | null; // null = not found
   notFound: boolean;
   citations: Citation[];
-  mode: "claude" | "offline" | "sources-only";
+  mode: "claude" | "groq" | "offline" | "sources-only";
   error?: string;
 }

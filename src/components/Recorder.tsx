@@ -368,7 +368,7 @@ export function Recorder({
                   )}
                 </>
               ) : (
-                <p className="text-muted">{sttConfigured ? "Audio is being captured. Transcription with Deepgram starts when you stop." : "Audio is being captured. Live captions aren't available in this browser, so you can add a transcript after stopping."}</p>
+                <p className="text-muted">{sttConfigured ? "Audio is being captured. Transcription starts when you stop." : "Audio is being captured. Live captions aren't available in this browser, so you can add a transcript after stopping."}</p>
               )}
             </div>
             {marks.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{marks.map((m) => <span key={m} className="rounded-full bg-due-soft px-2 py-0.5 text-[11.5px] text-due">★ {fmtClock(m)}</span>)}</div>}

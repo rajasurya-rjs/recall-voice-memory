@@ -11,6 +11,7 @@ import { fmtClock, fmtDuration, fmtSessionDate, TYPE_LABEL } from "@/lib/format"
 
 const SOURCE_LABEL: Record<string, string> = {
   deepgram: "Transcribed from audio by Deepgram Nova-3",
+  groq: "Transcribed from audio by Whisper large v3 (Groq)",
   browser: "Transcribed live by browser speech recognition",
   manual: "Typed / dictated transcript (not transcribed from audio)",
   sample: "Sample data · hand-written demo transcript",
@@ -159,7 +160,7 @@ function SessionInner() {
 
       <section className="mt-10">
         <h2 className="text-[18px] font-semibold tracking-tight">What matters</h2>
-        <p className="mt-0.5 text-[12.5px] text-faint">{session.extractor === "claude" ? "Extracted by Claude · every item verified against the transcript" : session.extractor === "rules" ? "Extracted by the offline rule-based extractor (no ANTHROPIC_API_KEY) · verified against the transcript" : "Sample memories, hand-written from the transcript"}</p>
+        <p className="mt-0.5 text-[12.5px] text-faint">{session.extractor === "claude" ? "Extracted by Claude · every item verified against the transcript" : session.extractor === "groq" ? "Extracted by gpt-oss-120b on Groq · every item verified against the transcript" : session.extractor === "rules" ? "Extracted by the offline rule-based extractor (no ANTHROPIC_API_KEY) · verified against the transcript" : "Sample memories, hand-written from the transcript"}</p>
         {sorted.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-card px-4 py-6 text-center text-[14px] text-muted ring-1 ring-line">No deadlines, promises or doubts were found in this session. The transcript is still searchable.</p>
         ) : (
