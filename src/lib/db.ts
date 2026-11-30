@@ -6,7 +6,8 @@ import { buildSeed } from "./seed";
 
 // Local single-user demo store (hackathon build). Production swaps this for
 // Supabase Postgres with RLS — schema in PRD §K.
-export const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
+// On Vercel only /tmp is writable (ephemeral per instance; sample data re-seeds on a cold start).
+export const DATA_DIR = process.env.VERCEL ? "/tmp/recall-data" : path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
 export const AUDIO_DIR = path.join(DATA_DIR, "audio");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
