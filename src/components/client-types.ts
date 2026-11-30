@@ -1,0 +1,15 @@
+import type { Memory, Session } from "@/lib/types";
+
+export interface LoopItem extends Memory {
+  session: { id: string; title: string; type: Session["type"]; course: string | null; createdAt: string; sample: boolean; hasAudio: boolean };
+}
+
+export interface SessionListItem extends Session {
+  memoryCount: number;
+}
+
+export interface Status {
+  claude: boolean;
+  model: string;
+  stt: "deepgram" | null;
+}

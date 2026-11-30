@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: #f8f7f4;
+  --color-card: #ffffff;
+  --color-ink: #1b1a17;
+  --color-muted: #6b6860;
+  --color-faint: #9a968c;
+  --color-line: #e8e5de;
+  --color-line-strong: #d8d4ca;
+  --color-accent: #1e5f50;
+  --color-accent-soft: #e6f0ec;
+  --color-due: #a85d0a;
+  --color-due-soft: #fbf1e3;
+  --color-rec: #d93a2b;
+  --color-rec-soft: #fdecea;
+  --color-ask: #3b4bc8;
+  --color-ask-soft: #eceefb;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #d8e8e2;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #efede8 0%, #f6f5f1 50%, #efede8 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 10px;
+}
+
+@keyframes flash {
+  0% { background-color: #fff3d6; }
+  100% { background-color: transparent; }
+}
+.flash { animation: flash 2.4s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pulse-dot, .skeleton, .flash { animation: none; }
 }
