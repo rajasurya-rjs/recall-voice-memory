@@ -2,7 +2,7 @@
 
 Voice-first memory for students. Record a lecture or a spoken thought. Recall transcribes it, pulls out **Open Loops** (deadlines, promises, doubts, instructions) with the exact quote they came from, and answers questions across all your sessions with citations.
 
-Product spec: [`../../../../PRD.md`](../../../../PRD.md) (repo parent folder).
+Product spec: [docs/PRD.md](docs/PRD.md) · Pitch deck: [docs/Recall-Pitch-Deck.pdf](docs/Recall-Pitch-Deck.pdf)
 
 ## Run it
 
